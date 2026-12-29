@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/curriculum.dart';
 import '../services/progress_store.dart';
 import 'chapter_screen.dart';
+import 'teacher_tab.dart';
 import 'tools_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -62,10 +63,21 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: Chip(
+            child: ActionChip(
               visualDensity: VisualDensity.compact,
-              label: Text('⭐ ${widget.progress.xp}  |  $done/$total',
+              avatar: const Icon(Icons.emoji_events_outlined, size: 16),
+              label: Text('${widget.progress.xp} • $done/$total',
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => Scaffold(
+                      appBar: AppBar(title: const Text('माझी प्रगती')),
+                      body: _buildProgressTab(context),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -74,10 +86,10 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _tab,
         children: [
           _buildLearnTab(context),
+          TeacherTab(curriculum: widget.curriculum, onOpenChapter: _openChapter),
           _buildRealLifeGallery(context),
           const ToolsTab(),
           _buildFormulasTab(context),
-          _buildProgressTab(context),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -88,6 +100,10 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book),
               label: 'अभ्यास'),
+          NavigationDestination(
+              icon: Icon(Icons.record_voice_over_outlined),
+              selectedIcon: Icon(Icons.record_voice_over),
+              label: 'शिक्षक'),
           NavigationDestination(
               icon: Icon(Icons.public_outlined),
               selectedIcon: Icon(Icons.public),
@@ -100,10 +116,6 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icon(Icons.functions_outlined),
               selectedIcon: Icon(Icons.functions),
               label: 'सूत्रे'),
-          NavigationDestination(
-              icon: Icon(Icons.emoji_events_outlined),
-              selectedIcon: Icon(Icons.emoji_events),
-              label: 'प्रगती'),
         ],
       ),
     );
