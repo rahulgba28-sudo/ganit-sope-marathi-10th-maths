@@ -29,6 +29,19 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "platform"
+    productFlavors {
+        create("mobile") {
+            dimension = "platform"
+            manifestPlaceholders["appName"] = "गणित सोपे"
+        }
+        create("tv") {
+            dimension = "platform"
+            applicationIdSuffix = ".tv"
+            manifestPlaceholders["appName"] = "गणित सोपे TV"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

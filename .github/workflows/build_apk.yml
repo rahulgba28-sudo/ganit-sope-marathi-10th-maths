@@ -1,4 +1,4 @@
-name: Build Ganit Sope Android & TV APK
+name: Build Separate Mobile and TV APKs
 
 on:
   push:
@@ -23,24 +23,34 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --release
-      - name: Rename release APK
+      - name: Build Android Mobile APK
+        run: flutter build apk --release --flavor mobile --dart-define=APP_FLAVOR=mobile
+      - name: Build Android TV APK
+        run: flutter build apk --release --flavor tv --dart-define=APP_FLAVOR=tv
+      - name: Stage separate APKs
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/ganit-sope-tv-release.apk
-          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/ganit-sope-release.apk
-      - name: Upload APK artifact
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-mobile-release.apk dist/ganit-sope-mobile-release.apk
+          cp build/app/outputs/flutter-apk/app-tv-release.apk dist/ganit-sope-tv-release.apk
+          ls -lh dist/
+      - name: Upload Mobile APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ganit-sope-tv-v1.1.0
-          path: build/app/outputs/flutter-apk/ganit-sope-tv-release.apk
-      - name: Publish TV and Phone APK to GitHub Releases
+          name: ganit-sope-mobile-v1.2.0
+          path: dist/ganit-sope-mobile-release.apk
+      - name: Upload TV APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ganit-sope-tv-v1.2.0
+          path: dist/ganit-sope-tv-release.apk
+      - name: Publish separate Mobile and TV APKs to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.1.0"
-          NOTES="इयत्ता १० वी मराठी माध्यम गणित — Universal Android TV + Phone APK (Leanback banner, D-pad remote focus rings, Left NavigationRail, Side-by-Side Classroom Smartboard, 13 Real-Life illustrations, Aarav Sir Voice Teacher)."
+          TAG="v1.2.0"
+          NOTES="इयत्ता १० वी मराठी माध्यम गणित v1.2.0 — आता Android Mobile (ganit-sope-mobile-release.apk) आणि Android TV (ganit-sope-tv-release.apk) अशा दोन्ही वेगळ्या APKs!"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" build/app/outputs/flutter-apk/ganit-sope-tv-release.apk --clobber
+            gh release upload "$TAG" dist/ganit-sope-mobile-release.apk dist/ganit-sope-tv-release.apk --clobber
           else
-            gh release create "$TAG" build/app/outputs/flutter-apk/ganit-sope-tv-release.apk --title "गणित सोपे (Ganit Sope) v1.1.0 — Android TV + Remote Ready APK" --notes "$NOTES"
+            gh release create "$TAG" dist/ganit-sope-mobile-release.apk dist/ganit-sope-tv-release.apk --title "गणित सोपे (Ganit Sope) v1.2.0 — Separate Mobile & TV APKs" --notes "$NOTES"
           fi
