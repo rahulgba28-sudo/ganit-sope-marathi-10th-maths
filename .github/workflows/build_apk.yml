@@ -28,28 +28,19 @@ jobs:
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/ganit-sope-tv-release.apk
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/ganit-sope-release.apk
-      - name: Upload APK artifacts
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ganit-sope-tv-v1.1.0
           path: build/app/outputs/flutter-apk/ganit-sope-tv-release.apk
-      - name: Publish TV & Phone APK to GitHub Releases
+      - name: Publish TV and Phone APK to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v1.1.0"
+          NOTES="इयत्ता १० वी मराठी माध्यम गणित — Universal Android TV + Phone APK (Leanback banner, D-pad remote focus rings, Left NavigationRail, Side-by-Side Classroom Smartboard, 13 Real-Life illustrations, Aarav Sir Voice Teacher)."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" build/app/outputs/flutter-apk/ganit-sope-tv-release.apk --clobber
           else
-            gh release create "$TAG" build/app/outputs/flutter-apk/ganit-sope-tv-release.apk \
-              --title "गणित सोपे (Ganit Sope) v1.1.0 — Android TV + Remote Ready APK" \
-              --notes "इयत्ता १० वी मराठी माध्यम गणित — Universal APK (Android TV / Google TV + Phone)!
-
-या TV आवृत्तीमधील नवीन वैशिष्ट्ये:
-- Android TV Leanback Launcher व 320x180 Home Screen Banner (tv_banner.png)
-- पूर्ण रिमोट कंट्रोल सपोर्ट (D-pad ▲▼◄►, OK/Select/Enter, glowing Amber Focus Ring)
-- TV साठी Left NavigationRail, 2-column Chapter Grid आणि Side-by-Side Classroom Smartboard (आरव सरांचा फळा + Chat)
-- 19 प्रकरणे, 13 Real-Life चित्रे आणि आरव सर (Voice TTS + Mic) — 100% offline!
-
-(हीच APK फाइल Android TV, Google TV आणि Android Phone दोन्हीवर चालते.)"
+            gh release create "$TAG" build/app/outputs/flutter-apk/ganit-sope-tv-release.apk --title "गणित सोपे (Ganit Sope) v1.1.0 — Android TV + Remote Ready APK" --notes "$NOTES"
           fi
