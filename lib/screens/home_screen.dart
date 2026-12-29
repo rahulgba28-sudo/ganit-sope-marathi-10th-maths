@@ -74,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _tab,
         children: [
           _buildLearnTab(context),
+          _buildRealLifeGallery(context),
           const ToolsTab(),
           _buildFormulasTab(context),
           _buildProgressTab(context),
@@ -87,6 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book),
               label: 'अभ्यास'),
+          NavigationDestination(
+              icon: Icon(Icons.public_outlined),
+              selectedIcon: Icon(Icons.public),
+              label: 'उपयोग'),
           NavigationDestination(
               icon: Icon(Icons.calculate_outlined),
               selectedIcon: Icon(Icons.calculate),
@@ -255,14 +260,25 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: color.withValues(alpha: 0.14),
-                  child: Icon(
-                    done ? Icons.check_circle : Icons.auto_stories_outlined,
-                    color: done ? Colors.teal : color,
+                if (ch.realLife != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      ch.realLife!.image,
+                      width: 68,
+                      height: 50,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                else
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: color.withValues(alpha: 0.14),
+                    child: Icon(
+                      done ? Icons.check_circle : Icons.auto_stories_outlined,
+                      color: done ? Colors.teal : color,
+                    ),
                   ),
-                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -287,6 +303,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     visualDensity: VisualDensity.compact,
                     label: Text('$score%', style: const TextStyle(fontSize: 11)),
                   )
+                else if (done)
+                  const Icon(Icons.check_circle, color: Colors.teal)
                 else
                   const Icon(Icons.chevron_right),
               ],
@@ -294,6 +312,119 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildRealLifeGallery(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Card(
+          elevation: 0,
+          color: cs.primaryContainer.withValues(alpha: 0.45),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('खऱ्या आयुष्यात गणित कुठे वापरतात?',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(
+                  'प्रत्येक प्रकरणाचे चित्र व रोजच्या जीवनातील खरे उदाहरण पहा — कार्ड दाबून थेट शिका!',
+                  style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        ...widget.curriculum.chapters.map((ch) {
+          final rl = ch.realLife;
+          if (rl == null) return const SizedBox.shrink();
+          final sec = widget.curriculum.sectionById(ch.sectionId);
+          final color = Color(sec.colorValue);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Card(
+              elevation: 0,
+              clipBehavior: Clip.antiAlias,
+              color: cs.surfaceContainerLow,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(color: cs.outlineVariant),
+              ),
+              child: InkWell(
+                onTap: () => _openChapter(ch),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Stack(
+                      children: [
+                        AspectRatio(
+                          aspectRatio: 16 / 9,
+                          child: Image.asset(
+                            rl.image,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        Positioned(
+                          top: 10,
+                          left: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: color,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(ch.number,
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(rl.headline,
+                              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 2),
+                          Text(ch.title,
+                              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                          const SizedBox(height: 8),
+                          Text(rl.whyUse, style: const TextStyle(fontSize: 13, height: 1.4)),
+                          const SizedBox(height: 8),
+                          ...rl.places.map((p) => Padding(
+                                padding: const EdgeInsets.only(bottom: 3),
+                                child: Text('• ${p.title}: ${p.detail}',
+                                    style: const TextStyle(fontSize: 12, height: 1.35)),
+                              )),
+                          const SizedBox(height: 10),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton.tonal(
+                              onPressed: () => _openChapter(ch),
+                              child: const Text('हे प्रकरण शिका →'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+      ],
     );
   }
 

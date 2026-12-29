@@ -90,10 +90,14 @@ class _ChapterScreenState extends State<ChapterScreen> {
           largeBody: true,
         ),
         const SizedBox(height: 12),
+        if (ch.realLife != null) ...[
+          _buildRealLifeCard(context, ch.realLife!),
+          const SizedBox(height: 12),
+        ],
         _infoCard(
           context,
           icon: Icons.lightbulb_outline,
-          title: 'रोजच्या आयुष्यात हे का शिकायचे?',
+          title: 'सोप्या भाषेत सारांश',
           body: ch.whyLearn,
           accent: cs.primary,
         ),
@@ -600,6 +604,118 @@ class _ChapterScreenState extends State<ChapterScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildRealLifeCard(BuildContext context, RealLifeInfo rl) {
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      color: cs.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: Image.asset(
+                  rl.image,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(14, 28, 14, 12),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Colors.black87],
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'खऱ्या आयुष्यात कुठे व का वापरतात?',
+                        style: TextStyle(
+                            color: Colors.amberAccent,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        rl.headline,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(rl.whyUse, style: const TextStyle(height: 1.45, fontSize: 13.5)),
+                const SizedBox(height: 12),
+                ...List.generate(rl.places.length, (i) {
+                  final p = rl.places[i];
+                  return Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: cs.secondaryContainer.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${i + 1}. ${p.title}',
+                            style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: cs.primary)),
+                        const SizedBox(height: 2),
+                        Text(p.detail, style: const TextStyle(fontSize: 12.5, height: 1.4)),
+                      ],
+                    ),
+                  );
+                }),
+                const SizedBox(height: 2),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: cs.outlineVariant),
+                  ),
+                  child: Text(
+                    'घरी करून पहा: ${rl.tryThink}',
+                    style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant, height: 1.4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -82,6 +82,7 @@ class Chapter {
   final List<String> commonMistakes;
   final List<WorkedExample> workedExamples;
   final List<QuizQuestion> quiz;
+  final RealLifeInfo? realLife;
 
   const Chapter({
     required this.id,
@@ -99,6 +100,7 @@ class Chapter {
     required this.commonMistakes,
     required this.workedExamples,
     required this.quiz,
+    this.realLife,
   });
 
   factory Chapter.fromJson(Map<String, dynamic> json) {
@@ -128,6 +130,54 @@ class Chapter {
       quiz: (json['quiz'] as List<dynamic>)
           .map((e) => QuizQuestion.fromJson(e as Map<String, dynamic>))
           .toList(),
+      realLife: json['realLife'] == null
+          ? null
+          : RealLifeInfo.fromJson(json['realLife'] as Map<String, dynamic>),
+    );
+  }
+}
+
+class RealLifeInfo {
+  final String image;
+  final String headline;
+  final String whyUse;
+  final List<RealLifePlace> places;
+  final String tryThink;
+
+  const RealLifeInfo({
+    required this.image,
+    required this.headline,
+    required this.whyUse,
+    required this.places,
+    required this.tryThink,
+  });
+
+  factory RealLifeInfo.fromJson(Map<String, dynamic> json) {
+    return RealLifeInfo(
+      image: json['image'] as String,
+      headline: json['headline'] as String,
+      whyUse: json['whyUse'] as String,
+      places: (json['places'] as List<dynamic>)
+          .map((e) => RealLifePlace.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      tryThink: json['tryThink'] as String,
+    );
+  }
+}
+
+class RealLifePlace {
+  final String title;
+  final String detail;
+
+  const RealLifePlace({
+    required this.title,
+    required this.detail,
+  });
+
+  factory RealLifePlace.fromJson(Map<String, dynamic> json) {
+    return RealLifePlace(
+      title: json['title'] as String,
+      detail: json['detail'] as String,
     );
   }
 }
