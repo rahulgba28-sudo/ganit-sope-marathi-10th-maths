@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,8 +23,21 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter build apk --release
+      - name: Rename release APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/ganit-sope-release.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ganit-sope-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/ganit-sope-release.apk
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 build/app/outputs/flutter-apk/ganit-sope-release.apk --clobber
+          else
+            gh release create v1.0.0 build/app/outputs/flutter-apk/ganit-sope-release.apk \
+              --title "गणित सोपे (Ganit Sope) v1.0.0 — Android APK" \
+              --notes "इयत्ता १० वी मराठी माध्यम गणित — 100% offline Android APK (शून्यापासून पैकीच्या पैकी, 13 real-life illustrations, आणि आरव सर Live Talking Teacher)."
+          fi
