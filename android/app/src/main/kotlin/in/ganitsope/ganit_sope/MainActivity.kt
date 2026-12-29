@@ -1,8 +1,11 @@
 package `in`.ganitsope.ganit_sope
 
 import android.app.Activity
+import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -49,6 +52,12 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
         voiceChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, voiceChannelName)
         voiceChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
+                "isTv" -> {
+                    val uiModeManager = getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
+                    val isTvMode = uiModeManager.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+                    val hasLeanback = packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                    result.success(isTvMode || hasLeanback)
+                }
                 "speak" -> {
                     val text = call.argument<String>("text") ?: ""
                     if (ttsReady && text.isNotEmpty()) {

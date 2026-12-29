@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/curriculum.dart';
+import '../services/device_mode.dart';
 import '../services/progress_store.dart';
+import '../widgets/tv_focusable.dart';
 import 'chapter_screen.dart';
 import 'teacher_tab.dart';
 import 'tools_tab.dart';
@@ -47,51 +49,124 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final total = widget.curriculum.chapters.length;
     final done = widget.progress.completed.length;
+    final isTv = DeviceMode.useTvLayout(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(widget.curriculum.appTitle,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19)),
-            Text(widget.curriculum.subtitle,
-                style: TextStyle(
-                    fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ],
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ActionChip(
-              visualDensity: VisualDensity.compact,
-              avatar: const Icon(Icons.emoji_events_outlined, size: 16),
-              label: Text('${widget.progress.xp} • $done/$total',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => Scaffold(
-                      appBar: AppBar(title: const Text('माझी प्रगती')),
-                      body: _buildProgressTab(context),
-                    ),
+    final pages = IndexedStack(
+      index: _tab,
+      children: [
+        _buildLearnTab(context),
+        TeacherTab(curriculum: widget.curriculum, onOpenChapter: _openChapter),
+        _buildRealLifeGallery(context),
+        const ToolsTab(),
+        _buildFormulasTab(context),
+      ],
+    );
+
+    final appBar = AppBar(
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(widget.curriculum.appTitle,
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: isTv ? 22 : 19)),
+              if (isTv) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.amber.shade600,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                );
-              },
+                  child: const Text('TV',
+                      style: TextStyle(
+                          fontSize: 11, fontWeight: FontWeight.w900, color: Colors.black87)),
+                ),
+              ],
+            ],
+          ),
+          Text(widget.curriculum.subtitle,
+              style: TextStyle(
+                  fontSize: isTv ? 12 : 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        ],
+      ),
+      actions: [
+        if (isTv)
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: Chip(
+              visualDensity: VisualDensity.compact,
+              label: const Text('रिमोट: ▲▼◄► OK', style: TextStyle(fontSize: 11)),
             ),
           ),
-        ],
-      ),
-      body: IndexedStack(
-        index: _tab,
-        children: [
-          _buildLearnTab(context),
-          TeacherTab(curriculum: widget.curriculum, onOpenChapter: _openChapter),
-          _buildRealLifeGallery(context),
-          const ToolsTab(),
-          _buildFormulasTab(context),
-        ],
-      ),
+        Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: ActionChip(
+            visualDensity: VisualDensity.compact,
+            avatar: const Icon(Icons.emoji_events_outlined, size: 16),
+            label: Text('${widget.progress.xp} • $done/$total',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => Scaffold(
+                    appBar: AppBar(title: const Text('माझी प्रगती')),
+                    body: _buildProgressTab(context),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+
+    if (isTv) {
+      return Scaffold(
+        appBar: appBar,
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Row(
+            children: [
+              NavigationRail(
+                selectedIndex: _tab,
+                onDestinationSelected: (i) => setState(() => _tab = i),
+                labelType: NavigationRailLabelType.all,
+                destinations: const [
+                  NavigationRailDestination(
+                      icon: Icon(Icons.menu_book_outlined),
+                      selectedIcon: Icon(Icons.menu_book),
+                      label: Text('अभ्यास')),
+                  NavigationRailDestination(
+                      icon: Icon(Icons.record_voice_over_outlined),
+                      selectedIcon: Icon(Icons.record_voice_over),
+                      label: Text('शिक्षक')),
+                  NavigationRailDestination(
+                      icon: Icon(Icons.public_outlined),
+                      selectedIcon: Icon(Icons.public),
+                      label: Text('उपयोग')),
+                  NavigationRailDestination(
+                      icon: Icon(Icons.calculate_outlined),
+                      selectedIcon: Icon(Icons.calculate),
+                      label: Text('साधने')),
+                  NavigationRailDestination(
+                      icon: Icon(Icons.functions_outlined),
+                      selectedIcon: Icon(Icons.functions),
+                      label: Text('सूत्रे')),
+                ],
+              ),
+              const VerticalDivider(width: 1),
+              Expanded(child: pages),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: appBar,
+      body: pages,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
@@ -242,7 +317,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            ...chs.map((ch) => _chapterCard(context, ch, color)),
+            if (DeviceMode.useTvLayout(context))
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: chs.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 10,
+                  mainAxisExtent: 104,
+                ),
+                itemBuilder: (_, idx) => _chapterCard(context, chs[idx], color, isGrid: true),
+              )
+            else
+              ...chs.map((ch) => _chapterCard(context, ch, color)),
             const SizedBox(height: 8),
           ];
         }),
@@ -250,16 +339,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _chapterCard(BuildContext context, Chapter ch, Color color) {
+  Widget _chapterCard(BuildContext context, Chapter ch, Color color, {bool isGrid = false}) {
     final cs = Theme.of(context).colorScheme;
     final done = widget.progress.completed.contains(ch.id);
     final score = widget.progress.quizScores[ch.id];
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
+      padding: EdgeInsets.only(bottom: isGrid ? 0 : 10),
+      child: TvFocusable(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => _openChapter(ch),
+        focusScale: 1.02,
+        onPressed: () => _openChapter(ch),
         child: Card(
           elevation: 0,
           margin: EdgeInsets.zero,
@@ -295,16 +385,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text('${ch.number} • ${ch.bookPages}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                               fontSize: 11, fontWeight: FontWeight.w700, color: color)),
                       const SizedBox(height: 2),
                       Text(ch.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 2),
                       Text(
                         '${ch.practiceSets.take(2).join(', ')} • ${ch.estimatedMinutes} मि.',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                       ),
                     ],

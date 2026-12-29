@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/curriculum.dart';
+import '../services/device_mode.dart';
 import '../services/teacher_engine.dart';
 import '../services/teacher_voice.dart';
 import '../widgets/math_diagram.dart';
@@ -256,17 +257,40 @@ class _TeacherTabState extends State<TeacherTab> with SingleTickerProviderStateM
           ),
         ),
 
-        // Scrollable Blackboard + Chat
+        // Scrollable Blackboard + Chat (side-by-side classroom smartboard on TV!)
         Expanded(
-          child: ListView(
-            controller: _scroll,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            children: [
-              if (b != null) _buildBlackboard(context, b),
-              const SizedBox(height: 8),
-              ..._messages.map((m) => _buildBubble(context, m)),
-            ],
-          ),
+          child: DeviceMode.useTvLayout(context)
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: SingleChildScrollView(
+                          child: b != null ? _buildBlackboard(context, b) : const SizedBox.shrink(),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 5,
+                        child: ListView(
+                          controller: _scroll,
+                          children: _messages.map((m) => _buildBubble(context, m)).toList(),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  children: [
+                    if (b != null) _buildBlackboard(context, b),
+                    const SizedBox(height: 8),
+                    ..._messages.map((m) => _buildBubble(context, m)),
+                  ],
+                ),
         ),
 
         // Quick suggestions + Voice Input Bar

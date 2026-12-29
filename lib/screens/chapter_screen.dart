@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/curriculum.dart';
 import '../services/progress_store.dart';
 import '../widgets/math_diagram.dart';
+import '../widgets/tv_focusable.dart';
 
 class ChapterScreen extends StatefulWidget {
   final Chapter chapter;
@@ -458,9 +459,10 @@ class _ChapterScreenState extends State<ChapterScreen> {
                       }
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: InkWell(
+                        child: TvFocusable(
                           borderRadius: BorderRadius.circular(12),
-                          onTap: answered
+                          focusScale: 1.015,
+                          onPressed: answered
                               ? null
                               : () async {
                                   setState(() => _pickedAnswers[qi] = oi);

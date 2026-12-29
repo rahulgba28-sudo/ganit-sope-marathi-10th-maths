@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'models/curriculum.dart';
 import 'screens/home_screen.dart';
+import 'services/device_mode.dart';
 import 'services/progress_store.dart';
 
 void main() {
@@ -15,25 +16,35 @@ class GanitSopeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'गणित सोपे',
-      debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.system,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4F46E5),
-          brightness: Brightness.light,
+    // Map standard Android TV remote OK / Select / D-pad center keys globally
+    // so every button, chip, tab, and list item works with a TV remote.
+    return Shortcuts(
+      shortcuts: <LogicalKeySet, Intent>{
+        LogicalKeySet(LogicalKeyboardKey.select): const ActivateIntent(),
+        LogicalKeySet(LogicalKeyboardKey.gameButtonA): const ActivateIntent(),
+      },
+      child: MaterialApp(
+        title: 'गणित सोपे',
+        debugShowCheckedModeBanner: false,
+        themeMode: ThemeMode.system,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF4F46E5),
+            brightness: Brightness.light,
+          ),
+          focusColor: Colors.amber.withValues(alpha: 0.28),
         ),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4F46E5),
-          brightness: Brightness.dark,
+        darkTheme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF4F46E5),
+            brightness: Brightness.dark,
+          ),
+          focusColor: Colors.amber.withValues(alpha: 0.32),
         ),
+        home: const _BootstrapScreen(),
       ),
-      home: const _BootstrapScreen(),
     );
   }
 }
@@ -58,6 +69,7 @@ class _BootstrapScreenState extends State<_BootstrapScreen> {
 
   Future<void> _init() async {
     try {
+      await DeviceMode.detect();
       final raw = await rootBundle.loadString('assets/data/curriculum.json');
       final json = jsonDecode(raw) as Map<String, dynamic>;
       await _progress.load();
